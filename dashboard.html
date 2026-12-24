@@ -99,12 +99,41 @@
         <h2 id="share-modal-title">Share Card Preview</h2>
         <button class="btn btn-secondary" id="close-share-modal" type="button">Close</button>
       </div>
-      <article class="share-preview">
-        <p class="share-preview-label">BlabBox feedback</p>
+      <article class="share-preview" id="share-preview">
+        <p class="share-preview-label">BLABBOX FEEDBACK</p>
         <p class="share-preview-message" id="share-message"></p>
-        <p class="share-preview-reply" id="share-reply"></p>
+        <p class="share-preview-reply hidden" id="share-reply"></p>
         <p class="share-preview-footer">Sent via BlabBox</p>
       </article>
+      <div class="share-themes" role="group" aria-label="Share card color theme">
+        <button class="share-theme" type="button" data-theme="clean" aria-pressed="true">
+          <span class="theme-swatch theme-swatch--clean" aria-hidden="true"></span>
+          <span>Clean White</span>
+        </button>
+        <button class="share-theme" type="button" data-theme="midnight" aria-pressed="false">
+          <span class="theme-swatch theme-swatch--midnight" aria-hidden="true"></span>
+          <span>Midnight Dark</span>
+        </button>
+        <button class="share-theme" type="button" data-theme="purple" aria-pressed="false">
+          <span class="theme-swatch theme-swatch--purple" aria-hidden="true"></span>
+          <span>Purple Gradient</span>
+        </button>
+        <button class="share-theme" type="button" data-theme="sunset" aria-pressed="false">
+          <span class="theme-swatch theme-swatch--sunset" aria-hidden="true"></span>
+          <span>Sunset Orange</span>
+        </button>
+        <button class="share-theme" type="button" data-theme="ocean" aria-pressed="false">
+          <span class="theme-swatch theme-swatch--ocean" aria-hidden="true"></span>
+          <span>Ocean Blue</span>
+        </button>
+      </div>
+      <p class="status-msg hidden" id="share-card-status" role="status" aria-live="polite"></p>
+      <div class="share-card-actions">
+        <button class="btn" id="share-card-button" type="button" disabled>Share</button>
+        <button class="btn btn-secondary" id="download-card-button" type="button" disabled>
+          Download PNG
+        </button>
+      </div>
     </dialog>
   </body>
 </html>

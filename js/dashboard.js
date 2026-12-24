@@ -35,9 +35,65 @@ const inboxError = document.querySelector("#inbox-error");
 const inboxEmpty = document.querySelector("#inbox-empty");
 const inboxList = document.querySelector("#inbox-list");
 const shareModal = document.querySelector("#share-modal");
+const sharePreview = document.querySelector("#share-preview");
+const shareMessage = document.querySelector("#share-message");
+const shareReply = document.querySelector("#share-reply");
+const shareCardStatus = document.querySelector("#share-card-status");
+const shareCardButton = document.querySelector("#share-card-button");
+const downloadCardButton = document.querySelector("#download-card-button");
+const shareThemeButtons = document.querySelectorAll(".share-theme");
+const shareCanvas = document.createElement("canvas");
+shareCanvas.width = 1080;
+shareCanvas.height = 1080;
+
+const shareThemes = {
+  clean: {
+    background: ["#ffffff", "#f8fafc"],
+    text: "#1f2937",
+    accent: "#4f46e5",
+    muted: "#667085",
+    replyBackground: "#f3f4f6",
+    border: "#e5e7eb",
+  },
+  midnight: {
+    background: ["#111827", "#374151"],
+    text: "#f9fafb",
+    accent: "#c4b5fd",
+    muted: "#cbd5e1",
+    replyBackground: "rgba(255, 255, 255, 0.1)",
+    border: "#4b5563",
+  },
+  purple: {
+    background: ["#4c1d95", "#a855f7"],
+    text: "#ffffff",
+    accent: "#f3e8ff",
+    muted: "#f3e8ff",
+    replyBackground: "rgba(255, 255, 255, 0.14)",
+    border: "#7e22ce",
+  },
+  sunset: {
+    background: ["#9a3412", "#fb923c"],
+    text: "#fff7ed",
+    accent: "#ffedd5",
+    muted: "#ffedd5",
+    replyBackground: "rgba(255, 255, 255, 0.14)",
+    border: "#c2410c",
+  },
+  ocean: {
+    background: ["#0c4a6e", "#0891b2"],
+    text: "#ffffff",
+    accent: "#cffafe",
+    muted: "#e0f2fe",
+    replyBackground: "rgba(255, 255, 255, 0.14)",
+    border: "#0e7490",
+  },
+};
 
 let currentUser = null;
 let loadedUserId = null;
+let selectedShareTheme = "clean";
+let shareCardBlob = null;
+let shareCardRenderVersion = 0;
 
 function getErrorMessage(error, fallback) {
   if (error instanceof Error && error.message) {
@@ -241,10 +297,240 @@ function renderReplyList(list, replies) {
   replies.forEach((reply) => list.append(createReplyItem(reply)));
 }
 
+function setShareCardStatus(message, isError = false) {
+  shareCardStatus.textContent = message;
+  shareCardStatus.className = isError ? "error-msg" : "status-msg";
+  shareCardStatus.classList.toggle("hidden", !message);
+}
+
+function setShareActionsDisabled(disabled) {
+  shareCardButton.disabled = disabled;
+  downloadCardButton.disabled = disabled;
+}
+
+function drawRoundedRect(context, x, y, width, height, radius) {
+  context.beginPath();
+  context.moveTo(x + radius, y);
+  context.lineTo(x + width - radius, y);
+  context.quadraticCurveTo(x + width, y, x + width, y + radius);
+  context.lineTo(x + width, y + height - radius);
+  context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  context.lineTo(x + radius, y + height);
+  context.quadraticCurveTo(x, y + height, x, y + height - radius);
+  context.lineTo(x, y + radius);
+  context.quadraticCurveTo(x, y, x + radius, y);
+  context.closePath();
+}
+
+function wrapCanvasText(context, text, maxWidth) {
+  const lines = [];
+  const paragraphs = String(text).split(/\r?\n/);
+
+  paragraphs.forEach((paragraph) => {
+    let line = "";
+    const words = paragraph.split(/\s+/).filter(Boolean);
+
+    words.forEach((word) => {
+      const combined = line ? `${line} ${word}` : word;
+      if (context.measureText(combined).width <= maxWidth) {
+        line = combined;
+        return;
+      }
+
+      if (line) {
+        lines.push(line);
+        line = "";
+      }
+
+      let segment = "";
+      const segments = [];
+      Array.from(word).forEach((character) => {
+        if (segment && context.measureText(segment + character).width > maxWidth) {
+          segments.push(segment);
+          segment = "";
+        }
+        segment += character;
+      });
+
+      if (segments.length) {
+        lines.push(...segments);
+        line = segment;
+      } else {
+        line = segment;
+      }
+    });
+
+    lines.push(line);
+  });
+
+  return lines;
+}
+
+function drawCanvasText(context, text, x, y, maxWidth, maxHeight, color, initialSize) {
+  let fontSize = initialSize;
+  let lineHeight = fontSize * 1.35;
+  let lines = [];
+
+  for (; fontSize >= 30; fontSize -= 2) {
+    context.font = `500 ${fontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    lines = wrapCanvasText(context, text, maxWidth);
+    lineHeight = fontSize * 1.35;
+    if (lines.length * lineHeight <= maxHeight) {
+      break;
+    }
+  }
+
+  const maxLines = Math.max(1, Math.floor(maxHeight / lineHeight));
+  if (lines.length > maxLines) {
+    lines = lines.slice(0, maxLines);
+    let lastLine = Array.from(lines[maxLines - 1]);
+    while (
+      lastLine.length &&
+      context.measureText(`${lastLine.join("")}…`).width > maxWidth
+    ) {
+      lastLine.pop();
+    }
+    lines[maxLines - 1] = `${lastLine.join("").trimEnd()}…`;
+  }
+
+  context.fillStyle = color;
+  lines.forEach((line, index) => {
+    context.fillText(line, x, y + index * lineHeight, maxWidth);
+  });
+}
+
+function renderShareCardCanvas() {
+  const context = shareCanvas.getContext("2d");
+  if (!context) {
+    throw new Error("Canvas rendering is not available in this browser.");
+  }
+
+  const theme = shareThemes[selectedShareTheme];
+  const hasReply = !shareReply.classList.contains("hidden") && shareReply.textContent.trim();
+  const gradient = context.createLinearGradient(36, 36, 1044, 1044);
+  gradient.addColorStop(0, theme.background[0]);
+  gradient.addColorStop(1, theme.background[1]);
+
+  context.clearRect(0, 0, shareCanvas.width, shareCanvas.height);
+  context.save();
+  context.shadowColor = "rgba(15, 23, 42, 0.18)";
+  context.shadowBlur = 28;
+  context.shadowOffsetY = 12;
+  drawRoundedRect(context, 28, 28, 1024, 1024, 52);
+  context.fillStyle = gradient;
+  context.fill();
+  context.restore();
+
+  drawRoundedRect(context, 28, 28, 1024, 1024, 52);
+  context.strokeStyle = theme.border;
+  context.lineWidth = 2;
+  context.stroke();
+  context.textBaseline = "top";
+  context.textAlign = "left";
+  context.fillStyle = theme.accent;
+  context.font = '700 32px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  context.fillText("BLABBOX FEEDBACK", 96, 116);
+
+  context.font = '700 26px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  context.fillStyle = theme.accent;
+  context.fillText("MESSAGE", 96, 220);
+  drawCanvasText(
+    context,
+    shareMessage.textContent,
+    96,
+    270,
+    888,
+    hasReply ? 235 : 570,
+    theme.text,
+    hasReply ? 50 : 58,
+  );
+
+  if (hasReply) {
+    context.beginPath();
+    context.moveTo(96, 555);
+    context.lineTo(984, 555);
+    context.strokeStyle = theme.border;
+    context.lineWidth = 2;
+    context.stroke();
+
+    context.fillStyle = theme.accent;
+    context.font = '700 26px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    context.fillText("OWNER REPLY", 96, 585);
+    drawRoundedRect(context, 80, 630, 920, 238, 28);
+    context.fillStyle = theme.replyBackground;
+    context.fill();
+    drawCanvasText(
+      context,
+      shareReply.textContent,
+      120,
+      668,
+      840,
+      164,
+      theme.text,
+      46,
+    );
+  }
+
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillStyle = theme.muted;
+  context.font = '600 26px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  context.fillText("Sent via BlabBox", 540, 944);
+}
+
+function refreshShareCardImage() {
+  const renderVersion = ++shareCardRenderVersion;
+  shareCardBlob = null;
+  setShareActionsDisabled(true);
+  setShareCardStatus("Preparing your card…");
+
+  try {
+    renderShareCardCanvas();
+    shareCanvas.toBlob((blob) => {
+      if (renderVersion !== shareCardRenderVersion) {
+        return;
+      }
+      if (!blob) {
+        setShareCardStatus("The PNG image could not be created.", true);
+        return;
+      }
+
+      shareCardBlob = blob;
+      setShareActionsDisabled(false);
+      setShareCardStatus("");
+    }, "image/png");
+  } catch (error) {
+    if (renderVersion === shareCardRenderVersion) {
+      setShareCardStatus(getErrorMessage(error, "The PNG image could not be created."), true);
+    }
+  }
+}
+
+function applyShareTheme(themeName) {
+  const theme = shareThemes[themeName];
+  if (!theme) {
+    throw new Error("This share card theme is unavailable.");
+  }
+
+  selectedShareTheme = themeName;
+  sharePreview.style.background = `linear-gradient(135deg, ${theme.background.join(", ")})`;
+  sharePreview.style.color = theme.text;
+  sharePreview.style.setProperty("--share-accent", theme.accent);
+  sharePreview.style.setProperty("--share-muted", theme.muted);
+  sharePreview.style.setProperty("--share-reply-bg", theme.replyBackground);
+  sharePreview.style.setProperty("--share-border", theme.border);
+  shareThemeButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.theme === themeName));
+  });
+  refreshShareCardImage();
+}
+
 function openSharePreview(message, ownerReply) {
-  document.querySelector("#share-message").textContent = message;
-  document.querySelector("#share-reply").textContent = ownerReply;
+  shareMessage.textContent = message;
+  shareReply.textContent = ownerReply;
+  shareReply.classList.toggle("hidden", !ownerReply.trim());
   shareModal.showModal();
+  applyShareTheme(selectedShareTheme);
 }
 
 function createInboxCard(messageDocument, initialReplies) {
@@ -470,6 +756,76 @@ logOutButton.addEventListener("click", async () => {
 
 document.querySelector("#close-share-modal").addEventListener("click", () => {
   shareModal.close();
+});
+
+shareThemeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    applyShareTheme(button.dataset.theme);
+  });
+});
+
+function downloadShareCard(blob) {
+  const imageUrl = URL.createObjectURL(blob);
+  const downloadLink = document.createElement("a");
+  downloadLink.href = imageUrl;
+  downloadLink.download = "blabbox-card.png";
+  document.body.append(downloadLink);
+  downloadLink.click();
+  downloadLink.remove();
+  window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1000);
+}
+
+downloadCardButton.addEventListener("click", () => {
+  if (!shareCardBlob) {
+    return;
+  }
+
+  try {
+    downloadShareCard(shareCardBlob);
+    setShareCardStatus("PNG download started.");
+  } catch (error) {
+    setShareCardStatus(getErrorMessage(error, "The PNG could not be downloaded."), true);
+  }
+});
+
+shareCardButton.addEventListener("click", async () => {
+  const blob = shareCardBlob;
+  if (!blob) {
+    return;
+  }
+
+  setShareActionsDisabled(true);
+  setShareCardStatus("");
+  try {
+    if (
+      typeof navigator.share !== "function" ||
+      typeof navigator.canShare !== "function" ||
+      typeof File !== "function"
+    ) {
+      downloadShareCard(blob);
+      setShareCardStatus("File sharing is not supported here. The PNG was downloaded instead.");
+      return;
+    }
+
+    const file = new File([blob], "blabbox-card.png", { type: "image/png" });
+    const shareData = { files: [file], title: "BlabBox feedback" };
+    if (!navigator.canShare({ files: [file] })) {
+      downloadShareCard(blob);
+      setShareCardStatus("File sharing is not supported here. The PNG was downloaded instead.");
+      return;
+    }
+
+    await navigator.share(shareData);
+    setShareCardStatus("Card shared.");
+  } catch (error) {
+    if (error && error.name === "AbortError") {
+      setShareCardStatus("");
+      return;
+    }
+    setShareCardStatus(getErrorMessage(error, "The card could not be shared."), true);
+  } finally {
+    setShareActionsDisabled(!shareCardBlob);
+  }
 });
 
 onAuthStateChanged(
