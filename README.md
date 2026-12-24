@@ -2,7 +2,19 @@
 
 **Honest feedback, minus the awkwardness—with private two-way anonymous replies.**
 
+**Live demo:** https://blabbox.vercel.app/
+
 BlabBox is a lightweight web app that lets creators, small business owners, and individuals create custom feedback links (for product reviews, monthly check-ins, or year-end wrap-ups). Audience members can submit messages **anonymously** or with their **name**, and—unlike traditional one-way anonymous apps—owners can **reply directly inside a private thread** without ever knowing who sent the message.
+
+---
+
+## ✨ Features
+
+- Anonymous or named feedback submissions
+- Private two-way reply threads accessed through a unique token
+- Mood tags for adding context to feedback
+- A localStorage banner showing the sender's last reply
+- Shareable reply cards for public feedback highlights
 
 ---
 
@@ -48,6 +60,7 @@ blabbox/
 │   ├── dashboard.js    # Create links, read inbox, send replies
 │   └── feedback.js     # Submit feedback & check private reply thread
 └── README.md
+```
 
 Monetization Plan (Planned Pre-Build)
 Free Tier: 1–2 active feedback links, unlimited text messages, private two-way anonymous replies, and a "Powered by BlabBox" footer on shareable reply cards.
@@ -57,13 +70,12 @@ Pro Tier (Planned): Custom brand colors/logos, unlimited active links, watermark
 🚀 Roadmap
 [x] Project concept, validation plan, and architecture
 
-[ ] Firebase Auth + Firestore setup & security rules
+[x] Firebase Auth + Firestore setup & security rules
 
-[ ] Landing page & authentication (index.html)
+[x] Landing page & authentication (index.html)
 
-[ ] Public feedback form & private reply token flow (feedback.html)
+[x] Public feedback form & private reply token flow (feedback.html)
 
-[ ] Owner dashboard & two-way reply inbox (dashboard.html)
+[x] Owner dashboard & two-way reply inbox (dashboard.html)
 
-[ ] Shareable reply card generator & Vercel deployment
-```
+[x] Shareable reply card generator & Vercel deployment

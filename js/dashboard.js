@@ -149,12 +149,12 @@ function createLinkCard(linkId, link) {
     "dashboard-link-title",
     typeof link.title === "string" ? link.title : "Untitled link",
   );
-  const shareUrl = new URL("feedback.html", window.location.href);
-  shareUrl.searchParams.set("link", typeof link.slug === "string" ? link.slug : "");
+  const slug = typeof link.slug === "string" ? link.slug : "";
+  const shareUrl = new URL(`/${slug}`, window.location.origin);
   const url = document.createElement("a");
   url.className = "share-url";
   url.href = shareUrl.href;
-  url.textContent = `feedback.html?link=${typeof link.slug === "string" ? link.slug : ""}`;
+  url.textContent = shareUrl.href;
   url.target = "_blank";
   url.rel = "noopener";
   url.setAttribute("aria-label", `Open feedback link for ${title.textContent}`);
@@ -445,7 +445,7 @@ createLinkForm.addEventListener("submit", async (event) => {
     });
 
     createLinkForm.reset();
-    setMessage(createLinkSuccess, `Your feedback link is ready: feedback.html?link=${slug}`);
+    setMessage(createLinkSuccess, `Your feedback link is ready: ${window.location.origin}/${slug}`);
     await loadLinks();
   } catch (error) {
     setMessage(createLinkError, getErrorMessage(error, "Your feedback link could not be created."));

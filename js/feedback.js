@@ -37,7 +37,7 @@ function replyTokenStorageKey(slug) {
 }
 
 function replyUrl(token) {
-  const url = new URL("feedback.html", window.location.href);
+  const url = new URL("/feedback", window.location.origin);
   url.searchParams.set("token", token);
   return url.href;
 }
@@ -234,7 +234,7 @@ feedbackForm.addEventListener("submit", async (event) => {
     document.querySelector("#reply-code").textContent = replyToken;
     const replyLink = document.querySelector("#reply-link");
     replyLink.href = replyUrl(replyToken);
-    replyLink.textContent = `feedback.html?token=${replyToken}`;
+    replyLink.textContent = `/feedback?token=${replyToken}`;
     document.querySelector("#copy-status").textContent = "";
     document.querySelector("#copy-status").classList.add("hidden");
     showSection(confirmationSection);
@@ -314,7 +314,12 @@ senderReplyForm.addEventListener("submit", async (event) => {
 
 const parameters = new URLSearchParams(window.location.search);
 const replyToken = parameters.get("token");
-const linkSlug = parameters.get("link");
+const pathSlug = window.location.pathname.replace(/^\/|\/$/g, "");
+const linkSlug = parameters.has("link")
+  ? parameters.get("link")
+  : ["index", "dashboard", "feedback"].includes(pathSlug)
+    ? null
+    : pathSlug;
 
 loadingState.classList.remove("hidden");
 if (replyToken) {

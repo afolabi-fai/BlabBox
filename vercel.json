@@ -1,0 +1,9 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/:slug((?!index$|dashboard$|feedback$|css$|js$)[^/.]+)",
+      "destination": "/feedback?link=:slug"
+    }
+  ]
+}
