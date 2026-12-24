@@ -458,6 +458,24 @@ textarea:focus-visible {
   margin-bottom: 1rem;
 }
 
+.forgot-password-link {
+  display: block;
+  width: fit-content;
+  margin: -0.5rem 0 1rem auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.forgot-password-link:hover:not(:disabled) {
+  color: var(--color-primary);
+}
+
 .form-group label {
   color: #344054;
   font-size: 0.9rem;

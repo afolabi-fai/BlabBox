@@ -2,6 +2,7 @@ import { auth } from "./firebase.js";
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
@@ -10,23 +11,61 @@ const emailInput = document.querySelector("#email");
 const passwordInput = document.querySelector("#password");
 const submitButton = document.querySelector("#submit-btn");
 const errorMessage = document.querySelector("#auth-error");
+const statusMessage = document.querySelector("#auth-status");
+const forgotPasswordButton = document.querySelector("#forgot-password");
 const tabs = document.querySelectorAll(".tab-btn");
+const passwordResetStatus =
+  "If an account exists with this email, a reset link will be sent shortly.";
 
 let activeMode = "login";
+
+const authErrorMessages = {
+  "auth/invalid-credential": "Incorrect email or password. Please try again.",
+  "auth/wrong-password": "Incorrect email or password. Please try again.",
+  "auth/user-not-found": "Incorrect email or password. Please try again.",
+  "auth/email-already-in-use": "An account with this email already exists.",
+  "auth/weak-password": "Password should be at least 6 characters.",
+  "auth/invalid-email": "Enter a valid email address.",
+  "auth/user-disabled": "This account has been disabled. Please contact support.",
+  "auth/too-many-requests": "Too many attempts. Please wait a moment and try again.",
+  "auth/network-request-failed": "A network error occurred. Check your connection and try again.",
+};
+
+function getAuthErrorMessage(error, fallback) {
+  if (
+    error &&
+    typeof error.code === "string" &&
+    Object.prototype.hasOwnProperty.call(authErrorMessages, error.code)
+  ) {
+    return authErrorMessages[error.code];
+  }
+  if (error instanceof Error && error.message) {
+    return error.message.replace(/^Firebase:\s*/, "");
+  }
+  return fallback;
+}
 
 function showError(message) {
   errorMessage.textContent = message.replace(/^Firebase:\s*/, "");
   errorMessage.classList.remove("hidden");
 }
 
-function clearError() {
+function showStatus(message) {
+  statusMessage.textContent = message;
+  statusMessage.classList.remove("hidden");
+}
+
+function clearMessages() {
   errorMessage.textContent = "";
   errorMessage.classList.add("hidden");
+  statusMessage.textContent = "";
+  statusMessage.classList.add("hidden");
 }
 
 function setMode(mode) {
   activeMode = mode;
-  clearError();
+  clearMessages();
+  forgotPasswordButton.classList.toggle("hidden", mode !== "login");
 
   tabs.forEach((tab) => {
     const isActive = tab.dataset.mode === mode;
@@ -49,7 +88,7 @@ onAuthStateChanged(
     }
   },
   (error) => {
-    showError(error.message);
+    showError(getAuthErrorMessage(error, "Your account could not be checked."));
   },
 );
 
@@ -71,7 +110,7 @@ document.querySelector('[role="tablist"]').addEventListener("keydown", (event) =
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  clearError();
+  clearMessages();
 
   const email = emailInput.value.trim();
   const password = passwordInput.value;
@@ -89,9 +128,38 @@ form.addEventListener("submit", async (event) => {
 
     window.location.replace("dashboard.html");
   } catch (error) {
-    showError(error.message || "Something went wrong. Please try again.");
+    showError(getAuthErrorMessage(error, "Something went wrong. Please try again."));
   } finally {
     submitButton.disabled = false;
     submitButton.textContent = activeMode === "signup" ? "Create Account" : "Log In";
+  }
+});
+
+forgotPasswordButton.addEventListener("click", async () => {
+  clearMessages();
+  const email = emailInput.value.trim();
+  emailInput.value = email;
+  if (!email || !emailInput.checkValidity()) {
+    showError("Enter a valid email address to reset your password.");
+    emailInput.focus();
+    return;
+  }
+
+  forgotPasswordButton.disabled = true;
+  forgotPasswordButton.textContent = "Sending…";
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showStatus(passwordResetStatus);
+  } catch (error) {
+    if (error && error.code === "auth/user-not-found") {
+      showStatus(passwordResetStatus);
+      return;
+    }
+    showError(
+      getAuthErrorMessage(error, "A password reset email could not be sent. Please try again."),
+    );
+  } finally {
+    forgotPasswordButton.disabled = false;
+    forgotPasswordButton.textContent = "Forgot password?";
   }
 });
