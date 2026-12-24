@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Send anonymous feedback and follow private replies with BlabBox."
+    >
+    <title>BlabBox — Feedback</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/feedback.js"></script>
+  </head>
+  <body>
+    <header class="container nav">
+      <a class="nav-brand" href="index.html" aria-label="BlabBox home">BlabBox 💬</a>
+    </header>
+
+    <main class="container feedback-main">
+      <p class="hidden" id="loading-state" role="status" aria-live="polite">
+        Loading feedback…
+      </p>
+      <p class="error-msg hidden" id="page-error" role="alert" aria-live="polite"></p>
+
+      <section class="card feedback-card hidden" id="submit-section" aria-labelledby="feedback-title">
+        <h1 class="auth-heading" id="feedback-title"></h1>
+        <p id="feedback-prompt"></p>
+        <a class="btn btn-secondary hidden" id="last-reply-link" href="">
+          Check your reply to your last message
+        </a>
+
+        <form id="feedback-form">
+          <div class="form-group">
+            <label for="feedback-text">Your message</label>
+            <textarea
+              id="feedback-text"
+              name="text"
+              rows="6"
+              placeholder="Share your honest thoughts…"
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="mood-tag">Mood tag <span>(optional)</span></label>
+            <select id="mood-tag" name="moodTag">
+              <option value="">No mood tag</option>
+              <option value="Praise">Praise</option>
+              <option value="Suggestion">Suggestion</option>
+              <option value="Critique">Critique</option>
+            </select>
+          </div>
+
+          <label class="check-row" for="show-name">
+            <input id="show-name" name="showName" type="checkbox">
+            Show my name
+          </label>
+          <p class="hero-description" id="anonymous-note">
+            You’re sending anonymously by default.
+          </p>
+
+          <div class="form-group hidden" id="name-group">
+            <label for="sender-name">Your name</label>
+            <input
+              id="sender-name"
+              name="senderName"
+              type="text"
+              autocomplete="name"
+              placeholder="Enter your name"
+            >
+          </div>
+
+          <button class="btn" id="send-feedback" type="submit">Send Feedback</button>
+        </form>
+      </section>
+
+      <section class="card feedback-card hidden" id="confirmation-section" aria-labelledby="confirmation-title">
+        <h1 class="auth-heading" id="confirmation-title">Your feedback was sent</h1>
+        <p>Keep this private reply link to check for a response or continue the conversation:</p>
+        <p><strong>Reply Code:</strong> <code id="reply-code"></code></p>
+        <p><a id="reply-link" href=""></a></p>
+        <p class="hidden" id="copy-status" role="status" aria-live="polite"></p>
+        <button class="btn btn-secondary" id="copy-link" type="button">Copy Link</button>
+      </section>
+
+      <section class="card feedback-card hidden" id="thread-section" aria-labelledby="thread-title">
+        <h1 class="auth-heading" id="thread-title">Your private feedback thread</h1>
+        <div class="form-group">
+          <span><strong>Your original message</strong></span>
+          <p id="original-message"></p>
+          <p class="hidden" id="original-mood"></p>
+        </div>
+
+        <section aria-labelledby="replies-heading">
+          <h2 class="auth-heading" id="replies-heading">Replies</h2>
+          <p id="no-replies">No reply yet—check back later!</p>
+          <ol id="reply-list"></ol>
+        </section>
+
+        <form id="sender-reply-form">
+          <div class="form-group">
+            <label for="sender-reply">Add a private follow-up</label>
+            <textarea
+              id="sender-reply"
+              name="text"
+              rows="4"
+              placeholder="Write a follow-up…"
+              required
+            ></textarea>
+          </div>
+          <button class="btn" id="send-reply" type="submit">Send Follow-up</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

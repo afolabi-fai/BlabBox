@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Collect anonymous feedback and reply privately with BlabBox."
+    >
+    <title>BlabBox — Anonymous, two-way feedback</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/auth.js"></script>
+  </head>
+  <body>
+    <header class="container nav">
+      <a class="nav-brand" href="index.html" aria-label="BlabBox home">BlabBox 💬</a>
+    </header>
+
+    <main class="container hero-layout">
+      <section class="hero-copy" aria-labelledby="hero-title">
+        <p class="hero-eyebrow">Honest feedback, minus the awkwardness</p>
+        <h1 class="hero-title" id="hero-title">Anonymous + Two-Way Replies</h1>
+        <p class="hero-description">
+          Make it easy for people to share what they really think, then reply
+          privately without asking them to give up their anonymity. Great for
+          customer feedback, followers, or year-end wrap-ups.
+        </p>
+      </section>
+
+      <section class="card auth-card" aria-labelledby="auth-heading">
+        <h2 class="auth-heading" id="auth-heading">Welcome to BlabBox</h2>
+        <div class="tabs" role="tablist" aria-label="Choose an account action">
+          <button
+            class="tab-btn"
+            id="login-tab"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="auth-form"
+            data-mode="login"
+          >Log In</button>
+          <button
+            class="tab-btn"
+            id="signup-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="auth-form"
+            data-mode="signup"
+            tabindex="-1"
+          >Sign Up</button>
+        </div>
+
+        <form id="auth-form" role="tabpanel" aria-labelledby="login-tab">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              required
+            >
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              minlength="6"
+              required
+            >
+          </div>
+          <p class="error-msg hidden" id="auth-error" role="alert" aria-live="polite"></p>
+          <button class="btn" id="submit-btn" type="submit">Log In</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

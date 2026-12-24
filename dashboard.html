@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Manage BlabBox feedback links and reply to messages."
+    >
+    <title>BlabBox — Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/dashboard.js"></script>
+  </head>
+  <body class="dashboard-page">
+    <header class="container nav dashboard-nav">
+      <a class="nav-brand" href="index.html" aria-label="BlabBox home">BlabBox 💬</a>
+      <div class="dashboard-account">
+        <span class="dashboard-email" id="user-email"></span>
+        <button class="btn btn-secondary" id="log-out" type="button">Log Out</button>
+      </div>
+    </header>
+
+    <p class="container status-msg" id="dashboard-loading" role="status" aria-live="polite">
+      Checking your account…
+    </p>
+    <p class="container error-msg hidden" id="dashboard-error" role="alert" aria-live="polite"></p>
+
+    <main class="container dashboard-main hidden" id="dashboard-main">
+      <section class="card dashboard-section" aria-labelledby="create-link-heading">
+        <h1 class="dashboard-section-heading" id="create-link-heading">Create a Feedback Link</h1>
+        <p class="error-msg hidden" id="create-link-error" role="alert" aria-live="polite"></p>
+        <p class="success-msg hidden" id="create-link-success" role="status" aria-live="polite"></p>
+
+        <form id="create-link-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="link-title">Link Title</label>
+              <input
+                id="link-title"
+                name="title"
+                type="text"
+                placeholder="2026 Year-End Wrap-Up"
+                maxlength="120"
+                required
+              >
+            </div>
+            <div class="form-group">
+              <label for="link-slug">Custom slug <span>(optional)</span></label>
+              <input
+                id="link-slug"
+                name="slug"
+                type="text"
+                placeholder="year-end-wrap-up"
+                maxlength="80"
+                autocomplete="off"
+              >
+            </div>
+            <div class="form-group">
+              <label for="link-prompt">Prompt message</label>
+              <textarea
+                id="link-prompt"
+                name="prompt"
+                rows="4"
+                placeholder="What should I work on next?"
+                maxlength="1000"
+                required
+              ></textarea>
+            </div>
+          </div>
+          <button class="btn" id="create-link-button" type="submit">Create Link</button>
+        </form>
+      </section>
+
+      <section class="card dashboard-section" aria-labelledby="my-links-heading">
+        <h2 class="dashboard-section-heading" id="my-links-heading">My Links</h2>
+        <p class="status-msg hidden" id="links-loading" role="status" aria-live="polite">
+          Loading your links…
+        </p>
+        <p class="error-msg hidden" id="links-error" role="alert" aria-live="polite"></p>
+        <p class="empty-state hidden" id="links-empty">You haven’t created any feedback links yet.</p>
+        <div class="dashboard-link-list" id="links-list"></div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="inbox-heading">
+        <h2 class="dashboard-section-heading" id="inbox-heading">Inbox</h2>
+        <p class="status-msg hidden" id="inbox-loading" role="status" aria-live="polite">
+          Loading your messages…
+        </p>
+        <p class="error-msg hidden" id="inbox-error" role="alert" aria-live="polite"></p>
+        <p class="empty-state hidden" id="inbox-empty">
+          No feedback yet. Share one of your links to start a conversation.
+        </p>
+        <div class="inbox-list" id="inbox-list"></div>
+      </section>
+    </main>
+
+    <dialog class="share-modal" id="share-modal" aria-labelledby="share-modal-title">
+      <div class="share-modal-header">
+        <h2 id="share-modal-title">Share Card Preview</h2>
+        <button class="btn btn-secondary" id="close-share-modal" type="button">Close</button>
+      </div>
+      <article class="share-preview">
+        <p class="share-preview-label">BlabBox feedback</p>
+        <p class="share-preview-message" id="share-message"></p>
+        <p class="share-preview-reply" id="share-reply"></p>
+        <p class="share-preview-footer">Sent via BlabBox</p>
+      </article>
+    </dialog>
+  </body>
+</html>
